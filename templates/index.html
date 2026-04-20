@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Restricted Area Monitor</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">RTSP restricted-area detector</p>
+        <h1>Restricted Area Monitor</h1>
+      </div>
+      <div class="status-strip">
+        <span id="statusPill" class="status-pill idle">Idle</span>
+        <span id="fpsBadge" class="badge">0 FPS</span>
+      </div>
+    </header>
+
+    <nav class="tabs" aria-label="Main tabs">
+      <button class="tab active" data-tab="zone">Zone</button>
+      <button class="tab" data-tab="live">Live</button>
+      <button class="tab" data-tab="crops">Crops</button>
+      <button class="tab" data-tab="history">History</button>
+    </nav>
+
+    <main>
+      <section id="zone" class="panel active">
+        <div class="toolbar">
+          <label class="field">
+            <span>Frame</span>
+            <select id="referenceSource">
+              <option value="auto">Auto</option>
+              <option value="live">Live</option>
+              <option value="rtsp">RTSP</option>
+              <option value="file" selected>test.mp4</option>
+            </select>
+          </label>
+          <label id="frameSeekField" class="field range-field">
+            <span>Seek</span>
+            <input
+              id="frameSeek"
+              type="range"
+              min="0"
+              max="{{ test_video_max_frame }}"
+              value="{{ default_reference_frame }}"
+              step="1"
+            />
+          </label>
+          <span id="frameLabel" class="badge">frame {{ default_reference_frame }}</span>
+          <button id="refreshFrameBtn" class="icon-button" title="Refresh frame" aria-label="Refresh frame">
+            <span aria-hidden="true">&#8635;</span>
+          </button>
+          <button id="undoPointBtn" class="icon-button" title="Undo point" aria-label="Undo point">
+            <span aria-hidden="true">&#8630;</span>
+          </button>
+          <button id="clearZoneBtn" class="icon-button danger" title="Clear zone" aria-label="Clear zone">
+            <span aria-hidden="true">&times;</span>
+          </button>
+          <button id="saveZoneBtn" class="primary-button">Save zone</button>
+        </div>
+
+        <div class="stage">
+          <canvas id="zoneCanvas"></canvas>
+        </div>
+      </section>
+
+      <section id="live" class="panel">
+        <div class="toolbar">
+          <label class="field">
+            <span>Source</span>
+            <select id="sourceMode">
+              <option value="auto">Auto</option>
+              <option value="rtsp">RTSP</option>
+              <option value="file">test.mp4</option>
+            </select>
+          </label>
+          <button id="startBtn" class="primary-button">Start</button>
+          <button id="stopBtn" class="secondary-button">Stop</button>
+          <span id="sourceBadge" class="badge wide">rtsp://127.0.0.1:8554/restricted-area</span>
+        </div>
+
+        <div class="stream-wrap">
+          <img id="streamImage" alt="Live detection stream" />
+        </div>
+        <div class="system-grid" aria-label="Pipeline status">
+          <div class="metric">
+            <span>Captured</span>
+            <strong data-status="frames_captured">0</strong>
+          </div>
+          <div class="metric">
+            <span>Processed</span>
+            <strong data-status="frames_processed">0</strong>
+          </div>
+          <div class="metric">
+            <span>Dropped</span>
+            <strong data-status="frames_dropped">0</strong>
+          </div>
+          <div class="metric">
+            <span>Queue</span>
+            <strong data-status="queue_size">0/0</strong>
+          </div>
+          <div class="metric">
+            <span>Reconnects</span>
+            <strong data-status="reconnects">0</strong>
+          </div>
+          <div class="metric">
+            <span>Warm-up</span>
+            <strong data-status="warmup">idle</strong>
+          </div>
+        </div>
+      </section>
+
+      <section id="crops" class="panel">
+        <div class="toolbar">
+          <button id="refreshCropsBtn" class="icon-button" title="Refresh crops" aria-label="Refresh crops">
+            <span aria-hidden="true">&#8635;</span>
+          </button>
+          <span id="cropCount" class="badge">0 events</span>
+        </div>
+        <div id="cropGrid" class="crop-grid"></div>
+      </section>
+
+      <section id="history" class="panel">
+        <div class="toolbar">
+          <button id="refreshHistoryBtn" class="icon-button" title="Refresh history" aria-label="Refresh history">
+            <span aria-hidden="true">&#8635;</span>
+          </button>
+          <a id="downloadHistoryLink" class="secondary-link" href="/api/history.csv">CSV</a>
+          <span id="historyCount" class="badge">0 rows</span>
+        </div>
+        <div class="history-wrap">
+          <table class="history-table">
+            <thead>
+              <tr>
+                <th>Time</th>
+                <th>Track</th>
+                <th>Confidence</th>
+                <th>Source</th>
+                <th>BBox</th>
+                <th>Image</th>
+              </tr>
+            </thead>
+            <tbody id="historyRows"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <template id="cropCardTemplate">
+      <article class="crop-card">
+        <img alt="Restricted area crop" />
+        <div class="crop-meta">
+          <strong></strong>
+          <span></span>
+        </div>
+      </article>
+    </template>
+
+    <script>
+      window.APP_CONFIG = {
+        rtspUrl: "{{ rtsp_url }}",
+        testVideo: "{{ test_video }}",
+        processWidth: {{ process_width }},
+        testVideoFrameCount: {{ test_video_frame_count }},
+        testVideoFps: {{ test_video_fps }},
+        defaultReferenceFrame: {{ default_reference_frame }},
+      };
+    </script>
+    <script src="{{ url_for('static', filename='app.js') }}"></script>
+  </body>
+</html>
