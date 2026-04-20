@@ -3,7 +3,7 @@ __pycache__/
 *.pyc
 *.pt
 data/
-static/
+static/crops/
 outputs/
 logs/
 *.log
